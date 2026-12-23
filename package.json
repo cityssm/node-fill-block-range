@@ -1,6 +1,6 @@
 {
   "name": "@cityssm/fill-block-range",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Fills in a range of letters, numbers, or \"Battleship-like\" letter-number combinations.",
   "license": "MIT",
   "repository": "github:cityssm/node-fill-block-range",
