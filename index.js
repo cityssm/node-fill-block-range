@@ -1,7 +1,7 @@
 import fill from 'fill-range';
 import cartesianProduct from 'just-cartesian-product';
 const numberRegex = /^\d+$/;
-const alphaNumericRegex = /^[a-z0-9]*$/i;
+const alphaNumericRegex = /^[0-9a-z]*$/i;
 /**
  * Fills a range of numbers or strings, where the strings can contain
  * alphanumeric characters. The range is inclusive of the start and end values.
@@ -21,7 +21,7 @@ export default function fillBlockRange(from, to, options) {
         }
         return fill(from, to, { step: 1 });
     }
-    else if (typeof from === 'string' && typeof to === 'string') {
+    if (typeof from === 'string' && typeof to === 'string') {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         return fillStringBlockRange(from, to, options);
     }
@@ -41,9 +41,9 @@ export function calculateCartesianProductLength(ranges) {
 }
 function fillStringBlockRange(from, to, options) {
     /*
-       * If the range bounds are strings, split the strings into parts and
-       * generate the range for each part.
-       */
+     * If the range bounds are strings, split the strings into parts and
+     * generate the range for each part.
+     */
     const fromParts = splitBoundIntoParts(from);
     const toParts = splitBoundIntoParts(to);
     if (fromParts.length !== toParts.length) {
@@ -51,7 +51,6 @@ function fillStringBlockRange(from, to, options) {
     }
     const ranges = [];
     for (const [partIndex, fromPart] of fromParts.entries()) {
-        // eslint-disable-next-line security/detect-object-injection
         const toPart = toParts[partIndex];
         let range = fill(fromPart, toPart);
         if (alphaNumericRegex.test(fromPart) && alphaNumericRegex.test(toPart)) {

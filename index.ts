@@ -3,7 +3,7 @@ import cartesianProduct from 'just-cartesian-product'
 
 const numberRegex = /^\d+$/
 
-const alphaNumericRegex = /^[a-z0-9]*$/i
+const alphaNumericRegex = /^[0-9a-z]*$/i
 
 /**
  * Fills a range of numbers or strings, where the strings can contain
@@ -29,7 +29,9 @@ export default function fillBlockRange<T extends number | string>(
     }
 
     return fill(from, to, { step: 1 })
-  } else if (typeof from === 'string' && typeof to === 'string') {
+  }
+
+  if (typeof from === 'string' && typeof to === 'string') {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
     return fillStringBlockRange(from, to, options) as T[]
   }
@@ -54,50 +56,51 @@ export function calculateCartesianProductLength(ranges: string[][]): number {
   return length
 }
 
-function fillStringBlockRange(from: string, to: string, options?: { limit?: number }): string[] {
+function fillStringBlockRange(
+  from: string,
+  to: string,
+  options?: { limit?: number }
+): string[] {
   /*
-     * If the range bounds are strings, split the strings into parts and
-     * generate the range for each part.
-     */
+   * If the range bounds are strings, split the strings into parts and
+   * generate the range for each part.
+   */
 
-    const fromParts = splitBoundIntoParts(from)
-    const toParts = splitBoundIntoParts(to)
+  const fromParts = splitBoundIntoParts(from)
+  const toParts = splitBoundIntoParts(to)
 
-    if (fromParts.length !== toParts.length) {
-      throw new TypeError('Range bounds must have the same number of parts.')
+  if (fromParts.length !== toParts.length) {
+    throw new TypeError('Range bounds must have the same number of parts.')
+  }
+
+  const ranges: string[][] = []
+
+  for (const [partIndex, fromPart] of fromParts.entries()) {
+    const toPart = toParts[partIndex]
+
+    let range = fill(fromPart, toPart)
+
+    if (alphaNumericRegex.test(fromPart) && alphaNumericRegex.test(toPart)) {
+      range = range.filter((possibleSegment) =>
+        alphaNumericRegex.test(possibleSegment)
+      )
     }
 
-    const ranges: string[][] = []
+    ranges.push(range)
 
-    for (const [partIndex, fromPart] of fromParts.entries()) {
-      // eslint-disable-next-line security/detect-object-injection
-      const toPart = toParts[partIndex]
-
-      let range = fill(fromPart, toPart)
-
-      if (alphaNumericRegex.test(fromPart) && alphaNumericRegex.test(toPart)) {
-        range = range.filter((possibleSegment) =>
-          alphaNumericRegex.test(possibleSegment)
-        )
-      }
-
-      ranges.push(range)
-
-      if (
-        options?.limit !== undefined &&
-        calculateCartesianProductLength(ranges) > options.limit
-      ) {
-        throw new RangeError(
-          `Range exceeds limit of ${options.limit} elements.`
-        )
-      }
+    if (
+      options?.limit !== undefined &&
+      calculateCartesianProductLength(ranges) > options.limit
+    ) {
+      throw new RangeError(`Range exceeds limit of ${options.limit} elements.`)
     }
+  }
 
-    const blockArrays = cartesianProduct(ranges)
+  const blockArrays = cartesianProduct(ranges)
 
-    const blockArray = blockArrays.map((block) => block.join(''))
+  const blockArray = blockArrays.map((block) => block.join(''))
 
-    return blockArray
+  return blockArray
 }
 
 function splitBoundIntoParts(bound: string): string[] {

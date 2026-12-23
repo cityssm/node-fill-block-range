@@ -1,9 +1,15 @@
-/* eslint-disable max-nested-callbacks */
+/* eslint-disable node-test/no-async-describe */
 
 import assert from 'node:assert'
 import { describe, it } from 'node:test'
 
 import fillBlockRange from '../index.js'
+
+function formatFromToString(fromToValue: unknown): string {
+  return typeof fromToValue === 'number'
+    ? String(fromToValue)
+    : JSON.stringify(fromToValue)
+}
 
 const rangesToTest = [
   [1, 10],
@@ -18,14 +24,16 @@ const rangesToTest = [
 ]
 
 const errorRangesToTest = [
-  // invalid types
+  // Invalid types
   [['x'], 10],
   [1, {}],
-  // different types
+
+  // Different types
   [1, '10'],
   ['1', 10],
   ['01', 10],
-  // different lengths
+
+  // Different lengths
   ['Z', 'A1'],
   ['A1', 'J'],
   ['A01', 'A'],
@@ -36,13 +44,17 @@ const errorRangesToTest = [
 await describe('@cityssm/fill-block-range', async () => {
   await describe('successful range tests', async () => {
     for (const [from, to] of rangesToTest) {
-      await it(`should fill a range from ${from} to ${to}`, () => {
+      // eslint-disable-next-line no-await-in-loop
+      await it(`should fill a range from ${formatFromToString(from)} to ${formatFromToString(to)}`, () => {
         const result = fillBlockRange(from, to)
+
+        assert.ok(result.length > 0)
         assert.strictEqual(result[0], from)
         assert.strictEqual(result.at(-1), to)
 
         for (const block of result) {
-          assert.match(block.toString(), /^[A-Z0-9]+$/i)
+          // eslint-disable-next-line node-test/no-conditional-assertion
+          assert.match(block.toString(), /^[0-9a-z]+$/i)
         }
       })
     }
@@ -50,12 +62,10 @@ await describe('@cityssm/fill-block-range', async () => {
 
   await describe('error range tests', async () => {
     for (const [from, to] of errorRangesToTest) {
-      // eslint-disable-next-line @typescript-eslint/no-base-to-string, no-await-in-loop
-      await it(`should throw an error for range from ${from.toString()} to ${to.toString()}`, () => {
+      // eslint-disable-next-line no-await-in-loop
+      await it(`should throw an error for range from ${formatFromToString(from)} to ${formatFromToString(to)}`, () => {
         assert.throws(() => {
-          const successfulResult = fillBlockRange(from, to)
-          // eslint-disable-next-line no-console
-          console.log(successfulResult)
+          fillBlockRange(from, to)
         }, TypeError)
       })
     }
