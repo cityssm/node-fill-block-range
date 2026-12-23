@@ -85,3 +85,4 @@ function splitBoundIntoParts(bound) {
     return parts;
 }
 export { default as fillRange } from 'fill-range';
+export { default as cartesianProduct } from 'just-cartesian-product';

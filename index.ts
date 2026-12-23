@@ -123,3 +123,5 @@ function splitBoundIntoParts(bound: string): string[] {
 }
 
 export { default as fillRange } from 'fill-range'
+
+export { default as cartesianProduct } from 'just-cartesian-product'

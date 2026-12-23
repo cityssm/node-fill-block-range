@@ -17,3 +17,4 @@ export default function fillBlockRange<T extends number | string>(from: T, to: T
  */
 export declare function calculateCartesianProductLength(ranges: string[][]): number;
 export { default as fillRange } from 'fill-range';
+export { default as cartesianProduct } from 'just-cartesian-product';
